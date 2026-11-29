@@ -5,6 +5,8 @@ import { resolve } from "path";
 // for those same source lines, including guards blocked by account validation.
 export function supplementSourceHits(sbf: string, host: string, base: string): string {
   const hits = new Map<string, number>();
+  // Stryker disable next-line StringLiteral: a DA line before any SF line is not LCOV, and its key
+  // matches no source line whatever this is.
   let source = "";
   for (const entry of host.split(/\r?\n/)) {
     if (entry.startsWith("SF:")) source = resolve(base, entry.slice(3));
@@ -37,15 +39,15 @@ export function supplementSourceHits(sbf: string, host: string, base: string): s
     .join("end_of_record");
 }
 
-if (import.meta.main) {
-  const [sbf, host, output] = process.argv.slice(2);
+/** The command line: `<sbf.lcov> <host.lcov> <output.lcov>`, host paths relative to `base`. */
+export async function main(args: string[], base = resolve("solana")): Promise<void> {
+  const [sbf, host, output] = args;
   if (!sbf || !host || !output) throw new Error("Expected SBF, host and output LCOV paths");
   await Bun.write(
     output,
-    supplementSourceHits(
-      await Bun.file(sbf).text(),
-      await Bun.file(host).text(),
-      resolve("solana"),
-    ),
+    supplementSourceHits(await Bun.file(sbf).text(), await Bun.file(host).text(), base),
   );
 }
+
+// Stryker disable next-line all: only a subprocess runs this; the tests call main.
+if (import.meta.main) await main(process.argv.slice(2));
