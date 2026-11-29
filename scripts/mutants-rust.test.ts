@@ -74,13 +74,13 @@ describe("mutants-rust summarize", () => {
 });
 
 describe("mutants-rust found", () => {
-  function found(list: string | null, all?: string) {
+  function found(list: string | null, all?: string, parts = "64") {
     const root = mkdtempSync(join(dir, "found-"));
     if (list !== null) writeFileSync(join(root, "mutants.json"), list);
     const args = [script, "found", root];
     if (all !== undefined) {
       writeFileSync(join(root, "all.txt"), all);
-      args.push(join(root, "all.txt"));
+      args.push(join(root, "all.txt"), parts);
     }
     return spawnSync("bash", args, { encoding: "utf8" });
   }
@@ -97,10 +97,24 @@ describe("mutants-rust found", () => {
     }
   });
 
-  test("an empty part passes when the unsharded list has mutants", () => {
-    const run = found("[]", "src/state.rs:1:1: replace f with ()\n");
+  test("an empty part passes when there are fewer mutants than parts", () => {
+    const run = found(
+      "[]",
+      "src/state.rs:1:1: replace f with ()\nsrc/state.rs:2:1: replace g with ()\n",
+      "3",
+    );
     expect(run.status).toBe(0);
-    expect(run.stdout).toContain("fewer mutants than parts");
+    expect(run.stdout).toContain("2 mutants for 3 parts");
+  });
+
+  test("an empty part fails when every part should have a mutant", () => {
+    const run = found(
+      "[]",
+      "src/state.rs:1:1: replace f with ()\nsrc/state.rs:2:1: replace g with ()\n",
+      "2",
+    );
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("examine_globs");
   });
 
   test("an empty part fails when the unsharded list is empty too", () => {

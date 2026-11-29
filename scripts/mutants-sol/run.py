@@ -27,8 +27,9 @@ MAX_CHANGE = 70
 # describe() writes it) -> why. The filter drops them before they run.
 EQUIVALENT = {
     ("evm/src/Timba.sol", "remove __Ownable2Step_init();"): (
-        "OpenZeppelin's __Ownable2Step_init has an empty body. The call stays, because "
-        "OpenZeppelin asks every parent initializer to be called."
+        "OpenZeppelin's __Ownable2Step_init has an empty body and only the onlyInitializing "
+        "check, which always passes inside initialize. The call stays, because OpenZeppelin "
+        "asks every parent initializer to be called."
     ),
 }
 

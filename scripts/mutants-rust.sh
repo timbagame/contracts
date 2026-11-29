@@ -9,8 +9,8 @@
 # Usage: scripts/mutants-rust.sh diff BASE [--out DIR]  mutants in the Rust lines changed since BASE
 #        scripts/mutants-rust.sh shard K/N [--out DIR]  the Kth of N equal parts of every mutant
 #        scripts/mutants-rust.sh summarize MUTANTS_OUT DIR
-#        scripts/mutants-rust.sh found MUTANTS_OUT [ALL_LIST]  fails when cargo-mutants listed no
-#                                                       mutant, and ALL_LIST (the unsharded list) is empty too
+#        scripts/mutants-rust.sh found MUTANTS_OUT [ALL_LIST PARTS]  fails when cargo-mutants listed
+#            no mutant, unless ALL_LIST (the unsharded list) has fewer mutants than PARTS but at least one
 # Writes what lived to DIR/lived.txt ("file:line  missed: change") and the tally
 # ("3 of 10") to DIR/tally.txt, the same files scripts/mutants.ts writes. DIR
 # defaults to build/mutants. Exits 0 once it got to its tally, whatever lived;
@@ -18,7 +18,7 @@
 set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
-usage='Usage: scripts/mutants-rust.sh diff BASE | shard K/N [--out DIR] | summarize MUTANTS_OUT DIR | found MUTANTS_OUT [ALL_LIST]'
+usage='Usage: scripts/mutants-rust.sh diff BASE | shard K/N [--out DIR] | summarize MUTANTS_OUT DIR | found MUTANTS_OUT [ALL_LIST PARTS]'
 
 # Turn cargo-mutants' mutants.out into lived.txt and tally.txt in a directory. Its paths
 # are relative to the solana/ workspace; the rows' are relative to the repository.
@@ -47,11 +47,14 @@ has_mutants() {
 # Fails when cargo-mutants found nothing to mutate. For a part of everything that means the
 # setup is broken (the scope matches no file), not that every change was caught. A part can
 # also be empty because there are fewer mutants than parts: ALL_LIST, the output of the
-# unsharded `cargo mutants --list`, tells the two apart.
+# unsharded `cargo mutants --list`, and the number of PARTS tell the two apart. With as many
+# mutants as parts, round-robin gives every part one, so an empty part is a broken run.
 found() {
     has_mutants "$1" && return 0
-    if [[ -n ${2:-} && -n $(tr -d '[:space:]' < "$2" 2>/dev/null) ]]; then
-        echo "This part has no mutant: there are fewer mutants than parts."
+    local all=0
+    if [[ -n ${2:-} ]]; then all=$(grep -c . "$2" 2>/dev/null || true); fi
+    if (( ${all:-0} > 0 && ${all:-0} < ${3:-0} )); then
+        echo "This part has no mutant: there are $all mutants for ${3} parts."
         return 0
     fi
     echo "cargo-mutants found no mutant to test: check examine_globs in solana/.cargo/mutants.toml." >&2
@@ -60,7 +63,7 @@ found() {
 
 mode=${1:-}
 if [[ $mode == found ]]; then
-    found "${2:?$usage}" "${3:-}"
+    found "${2:?$usage}" "${3:-}" "${4:-}"
     exit 0
 fi
 if [[ $mode == summarize ]]; then
@@ -137,6 +140,6 @@ if [[ $status != 0 && $status != 2 && $status != 3 ]]; then
 fi
 if [[ $mode == shard ]] && ! has_mutants "$raw/mutants.out"; then
     (cd solana && cargo mutants --list --package timba) > "$raw/all-mutants.txt"
-    found "$raw/mutants.out" "$raw/all-mutants.txt"
+    found "$raw/mutants.out" "$raw/all-mutants.txt" "${2#*/}"
 fi
 summarize "$raw/mutants.out" "$out"
