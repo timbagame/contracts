@@ -9,7 +9,8 @@
 # Usage: scripts/mutants-rust.sh diff BASE [--out DIR]  mutants in the Rust lines changed since BASE
 #        scripts/mutants-rust.sh shard K/N [--out DIR]  the Kth of N equal parts of every mutant
 #        scripts/mutants-rust.sh summarize MUTANTS_OUT DIR
-#        scripts/mutants-rust.sh found MUTANTS_OUT     fails when cargo-mutants listed no mutant at all
+#        scripts/mutants-rust.sh found MUTANTS_OUT [ALL_LIST PARTS]  fails when cargo-mutants listed
+#            no mutant, unless ALL_LIST (the unsharded list) has fewer mutants than PARTS but at least one
 # Writes what lived to DIR/lived.txt ("file:line  missed: change") and the tally
 # ("3 of 10") to DIR/tally.txt, the same files scripts/mutants.ts writes. DIR
 # defaults to build/mutants. Exits 0 once it got to its tally, whatever lived;
@@ -17,7 +18,7 @@
 set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
-usage='Usage: scripts/mutants-rust.sh diff BASE | shard K/N [--out DIR] | summarize MUTANTS_OUT DIR | found MUTANTS_OUT'
+usage='Usage: scripts/mutants-rust.sh diff BASE | shard K/N [--out DIR] | summarize MUTANTS_OUT DIR | found MUTANTS_OUT [ALL_LIST PARTS]'
 
 # Turn cargo-mutants' mutants.out into lived.txt and tally.txt in a directory. Its paths
 # are relative to the solana/ workspace; the rows' are relative to the repository.
@@ -36,20 +37,33 @@ summarize() {
     echo "$(< "$out/tally.txt") changes caught by a test."
 }
 
-# Fails when cargo-mutants found nothing to mutate. For a part of everything that means the
-# setup is broken (the scope matches no file), not that every change was caught.
-found() {
+# True when cargo-mutants listed at least one mutant in MUTANTS_OUT.
+has_mutants() {
     local list
     list=$(tr -d '[:space:]' < "$1/mutants.json" 2>/dev/null || true)
-    if [[ -z $list || $list == '[]' ]]; then
-        echo "cargo-mutants found no mutant to test: check examine_globs in solana/.cargo/mutants.toml." >&2
-        return 1
+    [[ -n $list && $list != '[]' ]]
+}
+
+# Fails when cargo-mutants found nothing to mutate. For a part of everything that means the
+# setup is broken (the scope matches no file), not that every change was caught. A part can
+# also be empty because there are fewer mutants than parts: ALL_LIST, the output of the
+# unsharded `cargo mutants --list`, and the number of PARTS tell the two apart. With as many
+# mutants as parts, round-robin gives every part one, so an empty part is a broken run.
+found() {
+    has_mutants "$1" && return 0
+    local all=0
+    if [[ -n ${2:-} ]]; then all=$(grep -c . "$2" 2>/dev/null || true); fi
+    if (( ${all:-0} > 0 && ${all:-0} < ${3:-0} )); then
+        echo "This part has no mutant: there are $all mutants for ${3} parts."
+        return 0
     fi
+    echo "cargo-mutants found no mutant to test: check examine_globs in solana/.cargo/mutants.toml." >&2
+    return 1
 }
 
 mode=${1:-}
 if [[ $mode == found ]]; then
-    found "${2:?$usage}"
+    found "${2:?$usage}" "${3:-}" "${4:-}"
     exit 0
 fi
 if [[ $mode == summarize ]]; then
@@ -101,7 +115,10 @@ case "$mode" in
         args+=(--in-diff "$diff")
         ;;
     shard)
-        args+=(--shard "${2:?$usage}")
+        # Round-robin, so every part gets a share. The default gives each part a run of
+        # ceil(total/N) mutants, which can leave the last parts empty: 194 mutants in 64
+        # parts (November 2026) gave parts 0-48 four each and parts 49-63 none.
+        args+=(--shard "${2:?$usage}" --sharding round-robin)
         ;;
 esac
 # A mutant can allocate forever. Without a limit it fills the runner's memory and
@@ -121,5 +138,8 @@ if [[ $status != 0 && $status != 2 && $status != 3 ]]; then
     echo "cargo-mutants stopped (exit $status) before its tally." >&2
     exit "$status"
 fi
-if [[ $mode == shard ]]; then found "$raw/mutants.out"; fi
+if [[ $mode == shard ]] && ! has_mutants "$raw/mutants.out"; then
+    (cd solana && cargo mutants --list --package timba) > "$raw/all-mutants.txt"
+    found "$raw/mutants.out" "$raw/all-mutants.txt" "${2#*/}"
+fi
 summarize "$raw/mutants.out" "$out"

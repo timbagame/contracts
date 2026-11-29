@@ -28,7 +28,7 @@ function isInScope(path: string, config: CoverageConfig): boolean {
     const normalized = prefix.replace(/\/+$/, "");
     return normalized === "." || path === normalized || path.startsWith(`${normalized}/`);
   });
-  return rooted && !(config.exclude ?? []).some((pattern) => globMatches(path, pattern));
+  return rooted && !config.exclude?.some((pattern) => globMatches(path, pattern));
 }
 
 function trackedFiles(root: string): string[] {
@@ -36,17 +36,15 @@ function trackedFiles(root: string): string[] {
   if (result.exitCode !== 0) {
     throw new Error("Unable to list tracked source files");
   }
-  return new TextDecoder()
-    .decode(result.stdout)
-    .split("\0")
-    .filter(Boolean)
-    .map((path) => path.replaceAll("\\", "/"));
+  // git separates paths with "/" and sorts them. The empty name after the last NUL matches no
+  // extension, so the scope drops it.
+  return new TextDecoder().decode(result.stdout).split("\0");
 }
 
+// A path outside the root starts with "..", which no tracked file does, so it is out of scope.
 function reportSourcePath(source: string, root: string, reportBase: string): string {
   const absolute = isAbsolute(source) ? resolve(source) : resolve(root, reportBase, source);
-  const relativePath = relative(resolve(root), absolute).replaceAll("\\", "/");
-  return relativePath === ".." || relativePath.startsWith("../") ? "" : relativePath;
+  return relative(resolve(root), absolute);
 }
 
 export async function checkCoverage(
@@ -68,23 +66,21 @@ export async function checkCoverage(
   const seen = new Set<string>();
   for (const report of reports) {
     let current: string | undefined;
-    let reportLines = 0;
+    let scoped = false;
     const contents = await Bun.file(resolve(root, report)).text();
     for (const entry of contents.split(/\r?\n/)) {
       if (entry.startsWith("SF:")) {
-        const name = reportSourcePath(entry.slice(3), root, config.reportBase ?? ".");
+        const name = reportSourcePath(entry.slice(3), root, config.reportBase ?? "");
         current = sources.has(name) ? name : undefined;
       } else if (entry.startsWith("DA:") && current) {
-        const [lineNumber, hitCount] = entry.slice(3).split(",");
-        if (!/^-?\d+$/.test(lineNumber ?? "") || !/^-?\d+$/.test(hitCount ?? "")) {
+        // DA:<line>,<hits>[,<checksum>]
+        const data = /^(\d+),(\d+)(?:,|$)/.exec(entry.slice(3));
+        const number = Number(data?.[1]);
+        if (!data || number === 0) {
           throw new Error("Invalid LCOV line data");
         }
-        const number = Number(lineNumber);
-        const hits = Number(hitCount);
-        if (number <= 0 || hits < 0) {
-          throw new Error("Invalid LCOV line data");
-        }
-        reportLines += 1;
+        const hits = Number(data[2]);
+        scoped = true;
         seen.add(current);
         const key = `${current}\0${number}`;
         lines.set(key, (lines.get(key) ?? false) || hits > 0);
@@ -92,7 +88,7 @@ export async function checkCoverage(
         current = undefined;
       }
     }
-    if (reportLines === 0) {
+    if (!scoped) {
       throw new Error(`No scoped line data in ${report}`);
     }
   }
@@ -100,7 +96,7 @@ export async function checkCoverage(
   if (lines.size === 0) {
     throw new Error("No instrumented source lines in coverage reports");
   }
-  const missing = [...sources].filter((path) => !seen.has(path)).sort();
+  const missing = [...sources].filter((path) => !seen.has(path));
   const covered = [...lines.values()].filter(Boolean).length;
   const total = lines.size;
   return {
@@ -136,6 +132,9 @@ export async function main(args: string[], root = process.cwd()): Promise<number
   }
 }
 
+// Stryker disable all: only a subprocess runs this, and check-coverage-cli.test.ts runs one. Stryker
+// credits a test only for code that runs in its own process.
 if (import.meta.main) {
   process.exitCode = await main(process.argv.slice(2));
 }
+// Stryker restore all

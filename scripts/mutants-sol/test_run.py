@@ -112,6 +112,15 @@ class Filter(unittest.TestCase):
         kept = run.range_filter(object, ranges, "evm/").apply(mutations)
         self.assertEqual(kept, [mutations[1], mutations[3], mutations[4]])
 
+    def test_drops_changes_that_keep_the_same_behavior(self):
+        ranges = run.parse_ranges("evm/src/Timba.sol:1-200")
+        other = Mutation("src/Timba.sol", 123, [1, 1, 0], "")
+        other.original_value = "_configure(initialConfig);"
+        equivalent = Mutation("src/Timba.sol", 123, [2, 1, 0], "")
+        equivalent.original_value = "__Ownable2Step_init();"
+        kept = run.range_filter(object, ranges, "evm/").apply([other, equivalent])
+        self.assertEqual(kept, [other])
+
 
 class Collect(unittest.TestCase):
     def test_only_changes_with_a_verdict_count(self):

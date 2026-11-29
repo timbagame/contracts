@@ -23,6 +23,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_CHANGE = 70
+# Changes that keep the same behavior, so no test can catch them: (file, the change as
+# describe() writes it) -> why. The filter drops them before they run.
+EQUIVALENT = {
+    ("evm/src/Timba.sol", "remove __Ownable2Step_init();"): (
+        "OpenZeppelin's __Ownable2Step_init has an empty body and only the onlyInitializing "
+        "check, which always passes inside initialize. The call stays, because OpenZeppelin "
+        "asks every parent initializer to be called."
+    ),
+}
 
 
 def parse_ranges(text):
@@ -79,7 +88,8 @@ def write_results(out, rows, tally):
 
 def range_filter(base, ranges, prefix):
     """A vertigo-rs filter (a `base` subclass) that keeps one copy of each change that
-    starts on a requested line. `prefix` turns a project path into a repository path."""
+    starts on a requested line and is not in EQUIVALENT. `prefix` turns a project path
+    into a repository path."""
 
     class RangeFilter(base):
         def apply(self, mutations):
@@ -89,6 +99,8 @@ def range_filter(base, ranges, prefix):
                 file = prefix + mutation.relative_path
                 key = (file, tuple(mutation.location), mutation.value)
                 if key in seen or not in_ranges(ranges, file, mutation.line_number + 1):
+                    continue
+                if (file, describe(mutation.original_value, mutation.value)) in EQUIVALENT:
                     continue
                 seen.add(key)
                 kept.append(mutation)
