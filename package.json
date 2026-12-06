@@ -11,7 +11,8 @@
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "overrides": {
-    "minimatch@^10": "11.0.3",
+    "cross-spawn@^7": "7.1.1",
+    "minimatch@^10": "11.0.10",
     "qs": "6.17.1"
   },
   "scripts": {
