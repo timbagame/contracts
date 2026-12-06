@@ -4,14 +4,15 @@
   "type": "module",
   "description": "Repo-level scripts: coverage gates and mutation testing. The Solana client has its own package in solana/.",
   "devDependencies": {
-    "@hughescr/stryker-bun-runner": "1.7.2",
+    "@hughescr/stryker-bun-runner": "1.8.3",
     "@stryker-mutator/core": "10.1.1",
     "@types/bun": "^1.4.4",
     "prettier": "^3.9.10",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "overrides": {
-    "minimatch@^10": "11.0.3",
+    "cross-spawn@^7": "7.1.1",
+    "minimatch@^10": "11.0.10",
     "qs": "6.17.1"
   },
   "scripts": {
