@@ -24,9 +24,9 @@ checksum = "sha256:96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl-baseline.zip"
 
 [[tools."cargo:cargo-llvm-cov"]]
-version = "0.9.2"
+version = "0.9.3"
 backend = "cargo:cargo-llvm-cov"
-specifiers = ["0.9.2"]
+specifiers = ["0.9.3"]
 
 [[tools."github:anza-xyz/agave"]]
 version = "4.4.2"
@@ -116,30 +116,30 @@ url_api = "https://api.github.com/repos/solana-foundation/anchor/releases/assets
 provenance = "github-attestations"
 
 [[tools."github:solana-foundation/surfpool"]]
-version = "1.8.0"
+version = "1.9.0"
 backend = "github:solana-foundation/surfpool"
-specifiers = ["v1.8.0"]
+specifiers = ["v1.9.0"]
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64"]
-checksum = "sha256:2431373caf9445f1e7fabfa4c1ab198381879124843d20678b16df77c2139f46"
+checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.8.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/793330882"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-baseline"]
-checksum = "sha256:2431373caf9445f1e7fabfa4c1ab198381879124843d20678b16df77c2139f46"
+checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.8.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/793330882"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-musl"]
-checksum = "sha256:2431373caf9445f1e7fabfa4c1ab198381879124843d20678b16df77c2139f46"
+checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.8.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/793330882"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:2431373caf9445f1e7fabfa4c1ab198381879124843d20678b16df77c2139f46"
+checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.8.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/793330882"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
