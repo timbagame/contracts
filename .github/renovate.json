@@ -32,9 +32,15 @@
       "enabled": false
     },
     {
-      "description": "Foundry libraries follow release tags, never branch commits. The submodule (.gitmodules branch) and evm/foundry.lock move together in the grouped PR.",
+      "description": "Foundry libraries follow release tags, never branch commits. The submodule (.gitmodules branch) and evm/foundry.lock must move in the same PR, or the CI lock check fails. So both use the git-tags datasource: the submodule manager's default (git-refs) has no release dates, which let the submodule skip minimumReleaseAge while the foundry.lock update waited for it.",
       "matchFileNames": [".gitmodules", "evm/foundry.lock"],
+      "overrideDatasource": "git-tags",
       "versioning": "semver"
+    },
+    {
+      "description": "Keep the Solidity compiler (foundry.toml solc_version and the contract pragmas) below 0.9. OpenZeppelin Contracts v5.7.0 only accepts ^0.8.x and the tests use ^0.8.37, so solc 0.9 cannot compile the project. A new compiler major also changes the bytecode of the deployed upgradeable contract. Remove this rule only when the pinned OpenZeppelin release accepts solc 0.9, the test pragmas allow it, and the maintainer approves the compiler change.",
+      "matchDepNames": ["solidity"],
+      "allowedVersions": "<0.9.0"
     }
   ],
   "customManagers": [
