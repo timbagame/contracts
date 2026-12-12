@@ -23,6 +23,11 @@ url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64
 checksum = "sha256:96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e3e6"
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl-baseline.zip"
 
+[[tools."cargo:cargo-build-sbf"]]
+version = "4.5.0"
+backend = "cargo:cargo-build-sbf"
+specifiers = ["4.5.0"]
+
 [[tools."cargo:cargo-llvm-cov"]]
 version = "0.9.4"
 backend = "cargo:cargo-llvm-cov"

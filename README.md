@@ -97,6 +97,8 @@ There is no shared build.
 <summary><b>Build and test: Solana</b></summary>
 
 Requires Rust 1.99.1, Solana CLI 4.3.2, Anchor CLI 1.2.0 and [Bun](https://bun.sh) 1.4.3.
+Solana CLI 4.5 and later do not include `cargo-build-sbf`, which `anchor build` runs.
+Install it with `cargo install cargo-build-sbf --locked`. `mise.toml` pins the versions CI uses.
 
 ```bash
 cd solana

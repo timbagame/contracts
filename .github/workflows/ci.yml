@@ -160,10 +160,11 @@ jobs:
           rustup toolchain install
           rustup component add llvm-tools-preview
 
-      - name: Install Bun, Solana CLI, Surfpool, Anchor CLI and cargo-llvm-cov
+      # Agave 4.5 stopped bundling cargo-build-sbf, which `anchor build` runs, so it is its own tool.
+      - name: Install Bun, Solana CLI, cargo-build-sbf, Surfpool, Anchor CLI and cargo-llvm-cov
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: bun github:anza-xyz/agave github:solana-foundation/surfpool github:solana-foundation/anchor cargo:cargo-llvm-cov
+          install_args: bun github:anza-xyz/agave cargo:cargo-build-sbf github:solana-foundation/surfpool github:solana-foundation/anchor cargo:cargo-llvm-cov
           cache_key_prefix: mise-solana
 
       - name: Restore Bun cache
