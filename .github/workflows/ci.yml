@@ -3,6 +3,12 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # Caches saved on a pull request are invisible to every other one, so only runs on main
+  # save them. GitHub deletes a cache that nobody used for 7 days: two runs a week keep them.
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 4 * * 1,4"
 
 permissions:
   contents: read
@@ -10,6 +16,10 @@ permissions:
 env:
   # mise installs only what mise.lock lists, checking each download's checksum.
   MISE_LOCKED: "1"
+  # A runner builds once, so incremental files and full debug info only cost time.
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci/faster-ci' }}
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -32,7 +42,10 @@ jobs:
         with:
           install_args: bun github:foundry-rs/foundry
           cache_key_prefix: mise-evm
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          cache_save: ${{ env.SAVE_CACHE }}
+      - name: Restore Foundry cache
+        id: foundry
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.svm
@@ -83,6 +96,15 @@ jobs:
         run: |
           forge inspect Timba abi --json > abi/Timba.json
           git diff --exit-code -- abi/Timba.json
+      - name: Save Foundry cache
+        if: env.SAVE_CACHE == 'true' && steps.foundry.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.svm
+            evm/cache
+            evm/out
+          key: evm-${{ runner.os }}-${{ hashFiles('mise.lock') }}-${{ hashFiles('evm/foundry.toml', 'evm/foundry.lock', 'evm/src/**', 'evm/test/**', 'evm/script/**') }}
 
   # Solana program
   # Fast checks that need neither the Solana toolchain nor a program build.
@@ -96,25 +118,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust toolchain
-        # Installs the channel and components pinned in rust-toolchain.toml.
-        run: |
-          rustup toolchain install
-          rustup component add llvm-tools-preview
+      - name: Set up Rust
+        uses: ./.github/actions/rust
 
       - name: Install Bun
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: bun
-          cache_key_prefix: mise-lint
-
-      - name: Restore Bun cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-install-${{ runner.os }}-${{ hashFiles('solana/bun.lock', 'solana/package.json') }}
-          restore-keys: |
-            bun-install-${{ runner.os }}-
+          cache_key_prefix: mise-bun
+          cache_save: ${{ env.SAVE_CACHE }}
 
       - name: Install JS dependencies
         run: bun install --frozen-lockfile
@@ -154,11 +166,26 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust toolchain
-        # Installs the channel and components pinned in rust-toolchain.toml.
-        run: |
-          rustup toolchain install
-          rustup component add llvm-tools-preview
+      - name: Set up Rust
+        uses: ./.github/actions/rust
+
+      - name: Install LLVM tools for coverage
+        run: rustup component add llvm-tools-preview
+
+      # cargo-build-sbf has no prebuilt release, so mise compiles it, and it downloads its
+      # platform tools on first use. Both depend only on its version. A key with the hash of
+      # mise.lock would rebuild them for an update of any other tool.
+      - name: Read the cargo-build-sbf version
+        id: sbf-version
+        run: sed -nE 's/^"cargo:cargo-build-sbf" = "([0-9.]+)"$/version=\1/p' ../mise.toml | grep . >> "$GITHUB_OUTPUT"
+      - name: Restore cargo-build-sbf and its platform tools
+        id: sbf
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/share/mise/installs/cargo-cargo-build-sbf
+            ~/.cache/solana
+          key: sbf-${{ runner.os }}-${{ runner.arch }}-${{ steps.sbf-version.outputs.version }}
 
       # Agave 4.5 stopped bundling cargo-build-sbf, which `anchor build` runs, so it is its own tool.
       - name: Install Bun, Solana CLI, cargo-build-sbf, Surfpool, Anchor CLI and cargo-llvm-cov
@@ -166,31 +193,19 @@ jobs:
         with:
           install_args: bun github:anza-xyz/agave cargo:cargo-build-sbf github:solana-foundation/surfpool github:solana-foundation/anchor github:taiki-e/cargo-llvm-cov
           cache_key_prefix: mise-solana
-
-      - name: Restore Bun cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-install-${{ runner.os }}-${{ hashFiles('solana/bun.lock', 'solana/package.json') }}
-          restore-keys: |
-            bun-install-${{ runner.os }}-
-
-      # cargo-build-sbf downloads its platform tools into ~/.cache/solana on first use.
-      - name: Cache SBF platform tools
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/solana
-          key: sbf-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock') }}
+          cache_save: ${{ env.SAVE_CACHE }}
 
       - name: Install JS dependencies
         run: bun install --frozen-lockfile
 
-      - name: Cache Cargo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore Cargo cache
+        id: cargo
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.cargo/registry
-            ~/.cargo/git
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
             solana/target
             !solana/target/idl
             !solana/target/types
@@ -253,6 +268,26 @@ jobs:
           name: coverage-solana
           path: solana/target/coverage/*.lcov
           if-no-files-found: error
+      - name: Save cargo-build-sbf and its platform tools
+        if: env.SAVE_CACHE == 'true' && steps.sbf.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/share/mise/installs/cargo-cargo-build-sbf
+            ~/.cache/solana
+          key: sbf-${{ runner.os }}-${{ runner.arch }}-${{ steps.sbf-version.outputs.version }}
+      - name: Save Cargo cache
+        if: env.SAVE_CACHE == 'true' && steps.cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            solana/target
+            !solana/target/idl
+            !solana/target/types
+          key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
 
   required-ci:
     name: CI / Required

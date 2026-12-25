@@ -25,9 +25,11 @@ on:
       - stryker.conf.mjs
       - package.json
       - bun.lock
+      - .github/actions/rust/action.yml
       - .github/workflows/mutants.yml
   schedule:
-    - cron: "0 5 * * 6"
+    # Off the hour, when GitHub starts scheduled runs late.
+    - cron: "23 5 * * 6"
   workflow_dispatch:
     inputs:
       quarter:
@@ -46,6 +48,9 @@ env:
   CARGO_TERM_COLOR: always
   # mise installs only what mise.lock lists, checking each download's checksum.
   MISE_LOCKED: "1"
+  # The same build settings as CI, whose Cargo cache these jobs restore.
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
   scope:
@@ -69,7 +74,7 @@ jobs:
           has() { grep -Eq "$1" <<< "$changed" && echo true || echo false; }
           {
             echo "typescript=$(has '^(scripts/[^/]+\.ts$|scripts/mutants-(comment|post)(\.test)?\.sh$|stryker\.conf\.mjs$|package\.json$|bun\.lock$|\.github/workflows/mutants\.yml$)')"
-            echo "rust=$(has '^(solana/(programs|test-harness)/|solana/Cargo\.(toml|lock)$|solana/rust-toolchain\.toml$|solana/\.cargo/|scripts/mutants-rust\.sh$|\.github/workflows/mutants\.yml$)')"
+            echo "rust=$(has '^(solana/(programs|test-harness)/|solana/Cargo\.(toml|lock)$|solana/rust-toolchain\.toml$|solana/\.cargo/|scripts/mutants-rust\.sh$|\.github/actions/rust/|\.github/workflows/mutants\.yml$)')"
             echo "solidity=$(has '^(evm/(src|script|test)/|evm/foundry\.(toml|lock)$|\.gitmodules$|scripts/mutants\.ts$|scripts/mutants-sol/|\.github/workflows/mutants\.yml$)')"
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -89,14 +94,9 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: bun
-          cache_key_prefix: mise-mutants-typescript
-      - name: Restore Bun cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-install-root-${{ runner.os }}-${{ hashFiles('bun.lock', 'package.json') }}
-          restore-keys: |
-            bun-install-root-${{ runner.os }}-
+          # CI on main saves this cache.
+          cache_key_prefix: mise-bun
+          cache_save: false
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Mutate the changed code
@@ -130,26 +130,25 @@ jobs:
         with:
           # The merge commit and its first parent, the base branch.
           fetch-depth: 2
-      - name: Install Rust toolchain
-        # Installs the channel and components pinned in solana/rust-toolchain.toml.
-        working-directory: solana
-        run: rustup toolchain install
+      - name: Set up Rust
+        uses: ./.github/actions/rust
       - name: Restore Cargo cache
         # The key CI's Solana job saves, so its host build of the test harness is reused.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.cargo/registry
-            ~/.cargo/git
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
             solana/target
             !solana/target/idl
             !solana/target/types
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
           restore-keys: |
             cargo-contracts-${{ runner.os }}-
-      - name: Cache cargo-mutants
-        # The script installs the version it pins, once per toolchain.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore cargo-mutants
+        # The weekly run on main saves it. Without a copy, the script builds the version it pins.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cargo/bin/cargo-mutants
           key: cargo-mutants-${{ runner.os }}-${{ hashFiles('solana/rust-toolchain.toml', 'scripts/mutants-rust.sh') }}
@@ -157,7 +156,7 @@ jobs:
         run: scripts/mutants-rust.sh diff HEAD^1 --out build/mutants
       - name: Try one part of everything
         run: |
-          if git diff --quiet HEAD^1 -- solana/.cargo/mutants.toml scripts/mutants-rust.sh .github/workflows/mutants.yml; then
+          if git diff --quiet HEAD^1 -- solana/.cargo/mutants.toml scripts/mutants-rust.sh .github/actions/rust .github/workflows/mutants.yml; then
             echo "The setup didn't change."
           else
             scripts/mutants-rust.sh shard 0/64 --out build/mutants-part
@@ -191,7 +190,9 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: bun github:foundry-rs/foundry
+          # CI on main saves this cache.
           cache_key_prefix: mise-evm
+          cache_save: false
       - name: Restore Foundry cache
         # The key CI's EVM job saves. Forge's cache is incremental, so a stale entry still helps.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -297,14 +298,9 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: bun
-          cache_key_prefix: mise-mutants-typescript
-      - name: Restore Bun cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-install-root-${{ runner.os }}-${{ hashFiles('bun.lock', 'package.json') }}
-          restore-keys: |
-            bun-install-root-${{ runner.os }}-
+          # CI on main saves this cache.
+          cache_key_prefix: mise-bun
+          cache_save: false
       - name: Install dependencies
         run: bun install --frozen-lockfile
       # Lived changes are findings for the issue; only a run that never got to its tally fails.
@@ -332,16 +328,15 @@ jobs:
         part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Rust toolchain
-        # Installs the channel and components pinned in solana/rust-toolchain.toml.
-        working-directory: solana
-        run: rustup toolchain install
+      - name: Set up Rust
+        uses: ./.github/actions/rust
       - name: Restore Cargo cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.cargo/registry
-            ~/.cargo/git
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
             solana/target
             !solana/target/idl
             !solana/target/types
@@ -349,6 +344,7 @@ jobs:
           restore-keys: |
             cargo-contracts-${{ runner.os }}-
       - name: Restore cargo-mutants
+        id: cargo-mutants
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cargo/bin/cargo-mutants
@@ -356,6 +352,13 @@ jobs:
       # Missed and timed out mutants are findings for the issue; only a run that never got to its tally fails.
       - name: Mutation testing
         run: scripts/mutants-rust.sh shard "${{ matrix.part }}/64" --out build/mutants
+      # One part saves for the others. Only main's caches reach pull requests.
+      - name: Save cargo-mutants
+        if: github.ref == 'refs/heads/main' && matrix.part == fromJSON(needs.plan.outputs.parts)[0] && steps.cargo-mutants.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-mutants
+          key: cargo-mutants-${{ runner.os }}-${{ hashFiles('solana/rust-toolchain.toml', 'scripts/mutants-rust.sh') }}
       - name: Upload what lived
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -383,7 +386,9 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: bun github:foundry-rs/foundry
+          # CI on main saves this cache.
           cache_key_prefix: mise-evm
+          cache_save: false
       - name: Restore Foundry cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
