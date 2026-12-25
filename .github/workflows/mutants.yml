@@ -143,7 +143,6 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
-            !solana/target/coverage
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
           restore-keys: |
             cargo-contracts-${{ runner.os }}-
@@ -341,7 +340,6 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
-            !solana/target/coverage
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
           restore-keys: |
             cargo-contracts-${{ runner.os }}-

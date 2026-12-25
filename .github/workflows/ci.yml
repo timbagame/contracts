@@ -209,14 +209,16 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
-            !solana/target/coverage
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
           # Main starts from nothing when a dependency changes. Otherwise each saved cache would
           # also hold what every earlier one built, and restoring it would take ever longer.
           restore-keys: ${{ github.event_name == 'pull_request' && format('cargo-contracts-{0}-', runner.os) || '' }}
 
-      - name: Restore generated clients
-        run: git restore --source=HEAD -- target/idl target/types
+      # The cached target holds main's copy of both. Excluding a folder inside a cached one has no effect.
+      - name: Restore generated clients and drop old coverage
+        run: |
+          git restore --source=HEAD -- target/idl target/types
+          rm -rf target/coverage
 
       - name: Create test wallet
         run: solana-keygen new --no-bip39-passphrase --silent --force --outfile ~/.config/solana/id.json
@@ -293,7 +295,6 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
-            !solana/target/coverage
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
 
   required-ci:
