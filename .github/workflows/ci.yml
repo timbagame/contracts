@@ -164,7 +164,7 @@ jobs:
       - name: Install Bun, Solana CLI, cargo-build-sbf, Surfpool, Anchor CLI and cargo-llvm-cov
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: bun github:anza-xyz/agave cargo:cargo-build-sbf github:solana-foundation/surfpool github:solana-foundation/anchor cargo:cargo-llvm-cov
+          install_args: bun github:anza-xyz/agave cargo:cargo-build-sbf github:solana-foundation/surfpool github:solana-foundation/anchor github:taiki-e/cargo-llvm-cov
           cache_key_prefix: mise-solana
 
       - name: Restore Bun cache

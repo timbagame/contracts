@@ -1,0 +1,55 @@
+name: Experiment
+# Temporary: measures dependency optimisation levels. Removed before review.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  MISE_LOCKED: "1"
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+jobs:
+  opt:
+    name: opt ${{ matrix.name }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: base, args: "" }
+          - { name: all1, args: "--config profile.dev.package.'*'.opt-level=1" }
+          - { name: all3, args: "--config profile.dev.package.'*'.opt-level=3" }
+          - { name: all1-build0, args: "--config profile.dev.package.'*'.opt-level=1 --config profile.dev.build-override.opt-level=0" }
+          - { name: everything1, args: "--config profile.dev.opt-level=1" }
+          - { name: hot3, args: "--config profile.dev.package.solana-sbpf.opt-level=3 --config profile.dev.package.solana-program-runtime.opt-level=3 --config profile.dev.package.solana-bpf-loader-program.opt-level=3 --config profile.dev.package.solana-syscalls.opt-level=3 --config profile.dev.package.solana-transaction-context.opt-level=3 --config profile.dev.package.curve25519-dalek.opt-level=3 --config profile.dev.package.ed25519-dalek.opt-level=3 --config profile.dev.package.litesvm.opt-level=3 --config profile.dev.package.'sha2@0.10.9'.opt-level=3 --config profile.dev.package.'sha2@0.9.9'.opt-level=3 --config profile.dev.package.blake3.opt-level=3" }
+    defaults:
+      run:
+        working-directory: solana
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          rustup toolchain install
+          rustup component add llvm-tools-preview
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: bun github:anza-xyz/agave cargo:cargo-build-sbf github:solana-foundation/anchor github:taiki-e/cargo-llvm-cov
+          cache: false
+      - name: Build program
+        run: anchor build --ignore-keys --no-idl -- --disable-remap-cwd
+      - name: Compile tests
+        run: cargo test -p timba-test-harness --no-run ${{ matrix.args }}
+      - name: Run tests
+        run: cargo test -p timba-test-harness ${{ matrix.args }}
+      - name: Compile tests with tracing
+        run: cargo test -p timba-test-harness --features coverage --no-run ${{ matrix.args }}
+      - name: Run tests with tracing
+        env:
+          SBF_TRACE_DIR: ${{ github.workspace }}/solana/target/coverage/traces
+          SBF_TRACE_FILTER: program_id == 32Jr4JnXWvqq9GqPQynkooHsszaucUUvZfNLh2hdX2L5
+        run: cargo test -p timba-test-harness --features coverage ${{ matrix.args }}
+      - name: Sizes
+        run: |
+          nproc
+          du -sh target target/* target/debug/* ~/.cargo/registry/* 2>/dev/null | sort -h | tail -20
