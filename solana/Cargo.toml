@@ -7,13 +7,17 @@ anchor-lang = "=1.2.2"
 anchor-spl  = { version = "=1.2.2", default-features = false, features = ["solana-v3"] }
 solana-sha256-hasher = "3.1.0"
 
+# Tests run the program in LiteSVM, which is more than 10 times slower without optimization.
+# A `package."*"` override would also optimize macros and build scripts, which only costs time.
 [profile.dev]
+opt-level       = 3
 overflow-checks = true
 
-# Tests run the program in LiteSVM, whose VM and cryptography crates are more than 10 times
-# slower without optimization. Workspace crates stay unoptimized.
-[profile.dev.package."*"]
-opt-level = 3
+[profile.dev.package.timba]
+opt-level = 0
+
+[profile.dev.package.timba-test-harness]
+opt-level = 0
 
 [profile.release]
 opt-level       = "z"

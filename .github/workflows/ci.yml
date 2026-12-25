@@ -209,9 +209,11 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
+            !solana/target/coverage
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
-          restore-keys: |
-            cargo-contracts-${{ runner.os }}-
+          # Main starts from nothing when a dependency changes. Otherwise each saved cache would
+          # also hold what every earlier one built, and restoring it would take ever longer.
+          restore-keys: ${{ github.event_name == 'pull_request' && format('cargo-contracts-{0}-', runner.os) || '' }}
 
       - name: Restore generated clients
         run: git restore --source=HEAD -- target/idl target/types
@@ -253,6 +255,9 @@ jobs:
       - name: Generate Solana source coverage
         run: anchor coverage --skip-run --output target/coverage/sbf.lcov
       - name: Measure host-side defensive paths
+        env:
+          # These tests run in milliseconds, so optimizing dependencies for them only costs time.
+          CARGO_PROFILE_DEV_OPT_LEVEL: "0"
         run: |
           cargo llvm-cov -p timba-test-harness --lib --test game_state --lcov --output-path target/coverage/host.lcov
       - name: Supplement SBF inventory with matching host source hits
@@ -287,6 +292,7 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
+            !solana/target/coverage
           key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
 
   required-ci:
