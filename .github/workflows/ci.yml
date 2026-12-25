@@ -19,7 +19,7 @@ env:
   # A runner builds once, so incremental files and full debug info only cost time.
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
-  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci/faster-ci' }}
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' }}
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
