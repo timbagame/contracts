@@ -2,6 +2,7 @@ mod common;
 use anchor_lang::{prelude::Clock, AccountDeserialize};
 use solana_sha256_hasher::hash;
 use solana_signer::Signer;
+use std::{num::NonZero, thread};
 use timba::{
     state::{Game, GameType},
     GameConfig, OracleConfig,
@@ -10,6 +11,20 @@ use timba_test_harness as timba;
 
 #[test]
 fn shared_vectors_execute_on_solana() {
+    // This is the slowest test by far, so split the rows over the CPU cores.
+    let rows: Vec<&str> = include_str!("../../../../fixtures/lifecycle.csv")
+        .lines()
+        .skip(1)
+        .collect();
+    let threads = thread::available_parallelism().map_or(1, NonZero::get);
+    thread::scope(|scope| {
+        for rows in rows.chunks(rows.len().div_ceil(threads)) {
+            scope.spawn(move || execute_shared_vectors(rows));
+        }
+    });
+}
+
+fn execute_shared_vectors(rows: &[&str]) {
     // Reuse the loaded program and restore isolated account state for each case.
     let mut fixture = common::TimbaFixture::new();
     let token = fixture.token_fixture();
@@ -18,10 +33,7 @@ fn shared_vectors_execute_on_solana() {
         .map(|_| fixture.funded_player(token.mint.pubkey(), 10_000))
         .collect();
     let baseline = fixture.svm.clone();
-    for line in include_str!("../../../../fixtures/lifecycle.csv")
-        .lines()
-        .skip(1)
-    {
+    for line in rows {
         let v: Vec<u64> = line.split(',').map(|x| x.parse().unwrap()).collect();
         fixture.svm = baseline.clone();
         let mut clock = fixture.svm.get_sysvar::<Clock>();

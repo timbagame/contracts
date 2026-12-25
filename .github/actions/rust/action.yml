@@ -1,0 +1,20 @@
+name: Set up Rust
+description: Use the toolchain and components pinned in solana/rust-toolchain.toml.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Rust toolchain
+      shell: bash
+      working-directory: solana
+      # The runner image ships the newest stable Rust. When that is the pinned version, use it
+      # instead of downloading the same release again.
+      run: |
+        pinned=$(sed -nE 's/^channel = "(.+)"$/\1/p' rust-toolchain.toml)
+        if [[ -n $pinned && $(rustc +stable --version) == "rustc $pinned ("* ]]; then
+          read -ra components < <(sed -nE 's/^components = \[(.*)\]$/\1/p' rust-toolchain.toml | tr -d '",')
+          rustup component add --toolchain stable "${components[@]}"
+          echo RUSTUP_TOOLCHAIN=stable >> "$GITHUB_ENV"
+        else
+          rustup toolchain install
+        fi
