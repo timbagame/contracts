@@ -19,7 +19,7 @@ env:
   # A runner builds once, so incremental files and full debug info only cost time.
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
-  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci/faster-ci' }}
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' }}
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -247,13 +247,14 @@ jobs:
           cp target/sbpfv3-solana-solana/release/timba.so target/sbpf-solana-solana/release/timba.so
       - name: Collect SBF execution traces
         env:
-          SBF_TRACE_DIR: ${{ github.workspace }}/solana/target/coverage/traces
+          # In memory: LiteSVM writes every executed instruction on its own, which is slow on disk.
+          SBF_TRACE_DIR: /dev/shm/sbf-traces
           SBF_TRACE_FILTER: program_id == 32Jr4JnXWvqq9GqPQynkooHsszaucUUvZfNLh2hdX2L5
         run: |
           rm -rf target/coverage
           cargo test -p timba-test-harness --features coverage
       - name: Generate Solana source coverage
-        run: anchor coverage --skip-run --output target/coverage/sbf.lcov
+        run: anchor coverage --skip-run --trace-dir /dev/shm/sbf-traces --output target/coverage/sbf.lcov
       - name: Measure host-side defensive paths
         env:
           # These tests run in milliseconds, so optimizing dependencies for them only costs time.
