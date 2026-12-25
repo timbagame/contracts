@@ -10,6 +10,11 @@ solana-sha256-hasher = "3.1.0"
 [profile.dev]
 overflow-checks = true
 
+# Tests run the program in LiteSVM, whose VM and cryptography crates are more than 10 times
+# slower without optimization. Workspace crates stay unoptimized.
+[profile.dev.package."*"]
+opt-level = 3
+
 [profile.release]
 opt-level       = "z"
 lto             = "fat"

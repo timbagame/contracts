@@ -209,7 +209,7 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
-          key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
+          key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
           restore-keys: |
             cargo-contracts-${{ runner.os }}-
 
@@ -287,7 +287,7 @@ jobs:
             solana/target
             !solana/target/idl
             !solana/target/types
-          key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
+          key: cargo-contracts-${{ runner.os }}-${{ hashFiles('solana/Cargo.toml', 'solana/Cargo.lock', 'solana/rust-toolchain.toml') }}
 
   required-ci:
     name: CI / Required
