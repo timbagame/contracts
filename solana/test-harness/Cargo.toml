@@ -42,7 +42,7 @@ solana-rent = "4.3.0"
 solana-signer = "3.0.0"
 solana-system-interface = { version = "3.2.0", features = ["bincode"] }
 solana-transaction = "4.1.5"
-spl-associated-token-account-interface = "2.0.0"
+spl-associated-token-account-interface = "3.0.0"
 spl-token-interface = "3.0.0"
 wincode = "0.6.2"
 

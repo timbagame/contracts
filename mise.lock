@@ -3,30 +3,34 @@
 lockfile_version = 3
 
 [[tools.bun]]
-version = "1.4.5"
+version = "1.5.0"
 backend = "core:bun"
-specifiers = ["1.4.5"]
+specifiers = ["1.5.0"]
 
 [tools.bun."platforms.linux-x64"]
-checksum = "sha256:94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip"
+checksum = "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958804"
 
 [tools.bun."platforms.linux-x64-baseline"]
-checksum = "sha256:dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-baseline.zip"
+checksum = "sha256:95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961103"
 
 [tools.bun."platforms.linux-x64-musl"]
-checksum = "sha256:9b6bdba1fa0914b6adfe48e4438212e2c106d9199b77ba642a9b8a3968a49a59"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl.zip"
+checksum = "sha256:f8fbc2b0bdb495733e70306a627e4ea86d82ae6d4193b7f0a1c941a7c33f7d71"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959252"
 
 [tools.bun."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e3e6"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl-baseline.zip"
+checksum = "sha256:a68553da0160d45be95d8eca6d4a34320877edf6e5b81286d69080cd956bfa74"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961582"
 
 [[tools."cargo:cargo-build-sbf"]]
-version = "4.5.0"
+version = "4.6.0"
 backend = "cargo:cargo-build-sbf"
-specifiers = ["4.5.0"]
+specifiers = ["4.6.0"]
 
 [[tools."cargo:cargo-llvm-cov"]]
 version = "0.9.4"
@@ -34,61 +38,61 @@ backend = "cargo:cargo-llvm-cov"
 specifiers = ["0.9.4"]
 
 [[tools."github:anza-xyz/agave"]]
-version = "4.5.0"
+version = "4.5.1"
 backend = "github:anza-xyz/agave"
-specifiers = ["v4.5.0"]
+specifiers = ["v4.5.1"]
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64"]
-checksum = "sha256:cac2dbc6ac279d0742baa5750d6ce09fded5fbac18409afce862ff97b56ceb5f"
+checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.0/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/867222969"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64-baseline"]
-checksum = "sha256:cac2dbc6ac279d0742baa5750d6ce09fded5fbac18409afce862ff97b56ceb5f"
+checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.0/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/867222969"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64-musl"]
-checksum = "sha256:cac2dbc6ac279d0742baa5750d6ce09fded5fbac18409afce862ff97b56ceb5f"
+checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.0/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/867222969"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:cac2dbc6ac279d0742baa5750d6ce09fded5fbac18409afce862ff97b56ceb5f"
+checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.0/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/867222969"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
 
 [[tools."github:foundry-rs/foundry"]]
-version = "1.10.1"
+version = "1.11.0"
 backend = "github:foundry-rs/foundry"
-specifiers = ["v1.10.1"]
+specifiers = ["v1.11.0"]
 
 [tools."github:foundry-rs/foundry"."platforms.linux-x64"]
-checksum = "sha256:577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc"
-url = "https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/797388567"
+checksum = "sha256:efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99"
+url = "https://github.com/foundry-rs/foundry/releases/download/v1.11.0/foundry_v1.11.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/896381895"
 provenance = "github-attestations"
 
 [tools."github:foundry-rs/foundry"."platforms.linux-x64-baseline"]
-checksum = "sha256:577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc"
-url = "https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/797388567"
+checksum = "sha256:efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99"
+url = "https://github.com/foundry-rs/foundry/releases/download/v1.11.0/foundry_v1.11.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/896381895"
 provenance = "github-attestations"
 
 [tools."github:foundry-rs/foundry"."platforms.linux-x64-musl"]
-checksum = "sha256:577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc"
-url = "https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/797388567"
+checksum = "sha256:efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99"
+url = "https://github.com/foundry-rs/foundry/releases/download/v1.11.0/foundry_v1.11.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/896381895"
 provenance = "github-attestations"
 
 [tools."github:foundry-rs/foundry"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc"
-url = "https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/797388567"
+checksum = "sha256:efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99"
+url = "https://github.com/foundry-rs/foundry/releases/download/v1.11.0/foundry_v1.11.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/foundry-rs/foundry/releases/assets/896381895"
 provenance = "github-attestations"
 
 [[tools."github:solana-foundation/anchor"]]
@@ -121,30 +125,30 @@ url_api = "https://api.github.com/repos/solana-foundation/anchor/releases/assets
 provenance = "github-attestations"
 
 [[tools."github:solana-foundation/surfpool"]]
-version = "1.9.0"
+version = "1.11.0"
 backend = "github:solana-foundation/surfpool"
-specifiers = ["v1.9.0"]
+specifiers = ["v1.11.0"]
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64"]
-checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
+checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-baseline"]
-checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
+checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-musl"]
-checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
+checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:496a87fbeb363ac38508bb7afbf643593a205b8442f8f15dd9bc900a72eb8c76"
+checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.9.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/824373413"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
