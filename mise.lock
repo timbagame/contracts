@@ -33,33 +33,33 @@ backend = "cargo:cargo-build-sbf"
 specifiers = ["4.6.0"]
 
 [[tools."github:anza-xyz/agave"]]
-version = "4.5.1"
+version = "4.5.2"
 backend = "github:anza-xyz/agave"
-specifiers = ["v4.5.1"]
+specifiers = ["v4.5.2"]
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64"]
-checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
+checksum = "sha256:57705a1dc97306cdf5c43026c0b4baaa99c3b4601fc07c40dd42abc0f38a3933"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.2/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/920149779"
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64-baseline"]
-checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
+checksum = "sha256:57705a1dc97306cdf5c43026c0b4baaa99c3b4601fc07c40dd42abc0f38a3933"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.2/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/920149779"
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64-musl"]
-checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
+checksum = "sha256:57705a1dc97306cdf5c43026c0b4baaa99c3b4601fc07c40dd42abc0f38a3933"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.2/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/920149779"
 
 [tools."github:anza-xyz/agave"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:62ef4e21ec1fbb7aeb8d3309f63400532070d9298dd21d538ac0bf8fd708362b"
+checksum = "sha256:57705a1dc97306cdf5c43026c0b4baaa99c3b4601fc07c40dd42abc0f38a3933"
 checksum_source = "mise-versions"
-url = "https://github.com/anza-xyz/agave/releases/download/v4.5.1/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
-url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/891557962"
+url = "https://github.com/anza-xyz/agave/releases/download/v4.5.2/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+url_api = "https://api.github.com/repos/anza-xyz/agave/releases/assets/920149779"
 
 [[tools."github:foundry-rs/foundry"]]
 version = "1.11.0"
@@ -120,33 +120,33 @@ url_api = "https://api.github.com/repos/solana-foundation/anchor/releases/assets
 provenance = "github-attestations"
 
 [[tools."github:solana-foundation/surfpool"]]
-version = "1.11.0"
+version = "1.12.0"
 backend = "github:solana-foundation/surfpool"
-specifiers = ["v1.11.0"]
+specifiers = ["v1.12.0"]
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64"]
-checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
+checksum = "sha256:a575087a7e8c432510dd7bdd4b53fb4dcfc7a5dc28ae48420c21534ea689f306"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.12.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/930771546"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-baseline"]
-checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
+checksum = "sha256:a575087a7e8c432510dd7bdd4b53fb4dcfc7a5dc28ae48420c21534ea689f306"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.12.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/930771546"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-musl"]
-checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
+checksum = "sha256:a575087a7e8c432510dd7bdd4b53fb4dcfc7a5dc28ae48420c21534ea689f306"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.12.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/930771546"
 
 [tools."github:solana-foundation/surfpool"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:6b680319a5567ca4df5cb0f8022e562fd9ea9a86b99d5012ba9b6b188bb07765"
+checksum = "sha256:a575087a7e8c432510dd7bdd4b53fb4dcfc7a5dc28ae48420c21534ea689f306"
 checksum_source = "mise-versions"
-url = "https://github.com/solana-foundation/surfpool/releases/download/v1.11.0/surfpool-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/896857434"
+url = "https://github.com/solana-foundation/surfpool/releases/download/v1.12.0/surfpool-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/solana-foundation/surfpool/releases/assets/930771546"
 
 [[tools."github:taiki-e/cargo-llvm-cov"]]
 version = "0.9.4"
