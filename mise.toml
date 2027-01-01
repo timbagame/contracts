@@ -2,8 +2,8 @@
 [tools]
 bun = "1.5.0"
 "github:foundry-rs/foundry" = "v1.11.0"
-"github:anza-xyz/agave" = { version = "v4.5.1", bin_path = "solana-release/bin" }
-"github:solana-foundation/surfpool" = "v1.11.0"
+"github:anza-xyz/agave" = { version = "v4.5.2", bin_path = "solana-release/bin" }
+"github:solana-foundation/surfpool" = "v1.12.0"
 "github:solana-foundation/anchor" = "v1.2.2"
 "cargo:cargo-build-sbf" = "4.6.0"
 "github:taiki-e/cargo-llvm-cov" = "v0.9.4"
